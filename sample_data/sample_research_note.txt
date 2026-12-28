@@ -1,0 +1,16 @@
+Predictive Analytics for Student Retention in Higher Education
+
+Introduction
+Universities face growing pressure to improve student retention and academic outcomes while managing constrained advising resources. Early identification of at-risk learners allows faculty and advisors to intervene with tutoring, mentoring, and targeted financial support before disengagement turns into dropout.
+
+Data Collection and Feature Engineering
+Our study analyzed anonymized records from 2,400 undergraduate students across four semesters. Key engineered features included weekly learning management system logins, assignment submission timeliness, cumulative attendance percentage, midterm exam velocity, and prior-semester GPA delta. Missing attendance entries were imputed using median values grouped by academic department, and continuous predictors were scaled with StandardScaler prior to modeling.
+
+Methodology and Model Evaluation
+We evaluated three supervised classification algorithms: Logistic Regression as an interpretable baseline, Random Forest for non-linear feature interactions, and Gradient Boosting for strong tabular accuracy. Because the churn class represented only 18 percent of observations, we applied stratified five-fold cross-validation and prioritized Recall, F1-score, and ROC-AUC rather than raw accuracy alone.
+
+Key Findings
+Gradient Boosting achieved the highest cross-validated ROC-AUC of 0.89 and an F1-score of 0.74 on the held-out test set. Feature importance analysis revealed that attendance percentage, consecutive late assignments, and declining login frequency were the strongest early warning indicators of attrition. Logistic Regression remained competitive with an ROC-AUC of 0.84 while providing transparent odds ratios for academic committees.
+
+Limitations and Next Steps
+Although the dataset captures digital engagement strongly, it omits qualitative factors such as commute burden, part-time work hours, and personal stress. Future iterations should incorporate periodic student pulse surveys, fairness audits across demographic subgroups, and probability calibration before deploying intervention alerts to advisors.
