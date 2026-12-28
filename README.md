@@ -1,93 +1,116 @@
-# 📄 Gemini Document Analyzer
+# 📊 Gemini Data Science Document Analyzer
 
-An AI-powered document analysis web application built with **Google Gemini (`gemini-2.5-flash`)** and **Gradio**. Upload PDFs or text-based documents to generate structured summaries, key insights, action items, risk reviews, or grounded answers to custom questions.
+A portfolio-grade **Data Science & NLP Document Analyzer** built with **Python**, **Pandas**, **NumPy**, **Scikit-learn**, **Plotly**, **Streamlit**, and **Google Gemini (`gemini-2.5-flash`)**.
+
+Upload tabular datasets (`CSV`, `XLSX`, `XLS`) or unstructured documents (`PDF`, `DOCX`, `TXT`, `MD`) to run automated **Exploratory Data Analysis (EDA)**, **statistical outlier detection**, **K-Means clustering**, **TF-IDF keyword extraction**, **extractive summarization**, interactive **Plotly visualizations**, and optional **Gemini AI insights & grounded Q&A**.
 
 ---
 
 ## Table of Contents
 
-- [Overview](#overview)
+- [Why This Project Stands Out](#why-this-project-stands-out)
 - [Features](#features)
-- [Analysis Modes](#analysis-modes)
-- [How It Works](#how-it-works)
+- [Architecture](#architecture)
 - [Tech Stack](#tech-stack)
 - [Project Structure](#project-structure)
-- [Prerequisites](#prerequisites)
 - [Installation & Setup](#installation--setup)
-- [Usage](#usage)
-- [Security & Error Handling](#security--error-handling)
-- [Possible Enhancements](#possible-enhancements)
+- [Running the App](#running-the-app)
+- [Built-In Sample Data](#built-in-sample-data)
+- [Running Unit Tests](#running-unit-tests)
+- [Environment Configuration](#environment-configuration)
+- [License](#license)
 
 ---
 
-## Overview
+## Why This Project Stands Out
 
-**Gemini Document Analyzer** streamlines reading and reviewing long or dense documents by combining Gemini's multimodal document understanding with a clean Gradio web interface. Plain-text formats (`.txt`, `.md`, `.csv`, `.json`, `.log`) are read directly as UTF-8, while binary formats like `.pdf` are uploaded via the Gemini Files API and automatically cleaned up after analysis completes.
+- **Data Science First:** Every core analytical workflow—profiling, IQR outlier detection, Pearson correlations, `StandardScaler` + `KMeans` segmentation, TF-IDF ranking, readability scoring, and extractive summarization—works **100% locally without requiring an API key**.
+- **AI Layer as an Accelerator:** Integrates the official `google-genai` SDK (`gemini-2.5-flash` / `gemini-2.5-pro`) for executive summaries, EDA interpretation, and context-grounded Q&A.
+- **Modular & Testable:** Clean separation across loader, analytics, visualization, AI service, and Streamlit UI layers—backed by `pytest` unit tests.
+
+---
 
 ## Features
 
-- **Multi-Format Upload:** Supports `.pdf`, `.txt`, `.md`, `.csv`, `.json`, and `.log` files.
-- **6 Analysis Modes:** Switch between comprehensive reporting, summaries, bullet takeaways, action-item tables, risk audits, and custom Q&A.
-- **Optional Focus Prompt:** Add a custom question or focus area to steer any analysis mode (or use dedicated **Custom Q&A** mode for strictly document-grounded answers).
-- **Automatic File Cleanup:** Deletes temporary uploaded files from the Gemini Files API inside a `finally` block once analysis finishes.
-- **Environment-Based Auth:** Reads `GEMINI_API_KEY` (with fallback to `GOOGLE_API_KEY`) from environment variables—no hardcoded API keys.
-- **Structured Markdown Output:** Renders headings, bullet points, and tables cleanly in the right-hand Gradio panel.
-- **Low-Temperature Grounding:** Uses `temperature=0.2` for consistent, factual responses.
+### 1. Tabular Data EDA Mode (`.csv`, `.xlsx`, `.xls`)
+- **Dataset KPI Overview:** Row/column counts, missing cell count & percentage, duplicate row count, and memory footprint.
+- **Column Quality Profile:** Data types, non-null counts, missing percentages, unique counts, and downloadable CSV profile report.
+- **Descriptive Statistics:** Count, mean, median, std, min, quartiles, max, and **skewness**.
+- **Outlier Detection:** Automated **1.5 × IQR** bounds and outlier counts/percentages per numeric feature.
+- **Interactive Plotly Visualizations:** Missing-value bar chart, histograms with marginal boxplots, categorical frequency charts, and annotated Pearson correlation heatmaps with ranked strongest feature pairs.
+- **K-Means Clustering:** Standardizes numeric columns with `StandardScaler`, runs `KMeans` (`k = 2..6`), plots interactive cluster scatter views, and displays mean cluster profiles.
 
-## Analysis Modes
+### 2. Document NLP Mode (`.pdf`, `.docx`, `.txt`, `.md`)
+- **Quantitative Text Statistics:** Word count, sentence count, lexical diversity (type-token ratio), average word/sentence length, estimated reading time, and **Flesch Reading Ease** approximation.
+- **TF-IDF Keyword & Keyphrase Extraction:** Unigram/bigram ranking using Scikit-learn `TfidfVectorizer` with interactive horizontal bar charts.
+- **Word Frequency Analysis:** Stopword-filtered content word frequencies with percentage share.
+- **Sentence Length Distribution:** Plotly histogram of words per sentence.
+- **Offline Extractive Summarization:** Selects top representative sentences using TF-IDF weighting.
 
-| Mode | Output Format & Focus |
-| --- | --- |
-| **Comprehensive Analysis** | Full 5-part report: Executive Summary, Key Takeaways, Entities/Dates/Metrics, Action Items, and Risks/Open Questions |
-| **Executive Summary** | Concise 1–2 paragraph summary plus 3–5 bullet highlights |
-| **Key Points & Insights** | Grouped bullet list of core arguments and findings |
-| **Action Items & Decisions** | Markdown table (`Item \| Owner \| Deadline/Context`) of tasks and decisions |
-| **Risks & Open Questions** | List of ambiguities, assumptions, gaps, and potential risks |
-| **Custom Q&A** | Answers strictly from the uploaded document without guessing |
+### 3. Gemini AI Insights & Grounded Q&A
+- **AI EDA Report:** Turns statistical summaries into data quality assessments, notable correlations, cleaning suggestions, and modeling next steps.
+- **AI Executive Summary:** Produces structured Markdown summaries of research papers, notes, and reports.
+- **Grounded Q&A:** Answers questions strictly from the loaded document or statistical digest.
 
-## How It Works
+---
+
+## Architecture
 
 ```text
-Upload Document (.pdf, .txt, .md, .csv, .json, .log)
-        │
-        ├── Plain-text file ──► Read UTF-8 content directly
-        └── PDF / other file ─► Upload via Gemini Files API (client.files.upload)
-        │
-        ▼
-Select Analysis Mode (+ optional Custom Question)
-        │
-        ▼
-Gemini 2.5 Flash (temperature=0.2)
-        │
-        ▼
-Formatted Markdown Report (Gradio Output)
-        │
-        ▼
-Cleanup: Delete uploaded Gemini file (finally block)
+Upload File / Built-in Sample
+            │
+            ▼
+   src/document_loader.py  (CSV / Excel / PDF / DOCX / TXT / MD)
+      ├── Tabular ──► src/data_analytics.py (Pandas, NumPy, IQR, Corr, K-Means)
+      └── Text    ──► src/text_analytics.py (TF-IDF, Readability, Summary)
+            │
+            ├──► src/visualizations.py (Interactive Plotly Charts)
+            └──► src/gemini_service.py (Optional Gemini 2.5 Flash/Pro Insights & Q&A)
+                        │
+                        ▼
+                     app.py (Streamlit Dashboard)
 ```
+
+---
 
 ## Tech Stack
 
-| Component | Technology |
+| Layer | Libraries / Tools |
 | --- | --- |
-| Language | Python 3.10+ |
-| AI Model / SDK | Google Gemini API (`google-genai`, `gemini-2.5-flash`) |
-| Web Interface | Gradio (`gr.Blocks`, Markdown output) |
+| **Data Science & ML** | `pandas`, `numpy`, `scikit-learn` (`TfidfVectorizer`, `StandardScaler`, `KMeans`) |
+| **Visualization** | `plotly` (express & graph objects) |
+| **Document Parsing** | `pypdf`, `python-docx`, `openpyxl` |
+| **Web Interface** | `streamlit` |
+| **Generative AI** | `google-genai` (`gemini-2.5-flash`, `gemini-2.5-pro`) |
+| **Testing** | `pytest` |
+
+---
 
 ## Project Structure
 
 ```text
 Gemini-document-analyzer/
-├── .gitignore          # Python, virtualenv, and secret file ignores
-├── README.md           # Project documentation
-├── app.py              # Document upload, Gemini analysis modes, cleanup, and Gradio UI
-└── requirements.txt    # Python dependencies (gradio, google-genai)
+├── app.py                              # Multi-mode Streamlit dashboard
+├── src/
+│   ├── __init__.py
+│   ├── document_loader.py              # Multi-format file loader (CSV, XLSX, PDF, DOCX, TXT, MD)
+│   ├── data_analytics.py               # EDA profiling, IQR outliers, correlations, K-Means
+│   ├── text_analytics.py               # NLP metrics, TF-IDF keywords, frequencies, summary
+│   ├── visualizations.py               # Plotly interactive chart builders
+│   └── gemini_service.py               # Google Gemini API wrapper & graceful fallback
+├── sample_data/
+│   ├── sample_students.csv             # 30-row dataset with missing values & an outlier
+│   └── sample_research_note.txt        # Sample ML/data-science research note
+├── tests/
+│   └── test_analytics.py               # Unit tests for analytics, loader, and AI wrapper
+├── requirements.txt                    # Python dependencies
+├── .env.example                        # Environment variable template
+├── .gitignore
+├── LICENSE                             # MIT License
+└── README.md
 ```
 
-## Prerequisites
-
-- Python **3.10+** (uses modern union type annotations)
-- A valid **Google Gemini API key**
+---
 
 ## Installation & Setup
 
@@ -97,7 +120,7 @@ Gemini-document-analyzer/
    cd Gemini-document-analyzer
    ```
 
-2. **(Optional) Create and activate a virtual environment:**
+2. **Create and activate a virtual environment:**
    ```bash
    python -m venv .venv
    # Windows (PowerShell)
@@ -111,7 +134,7 @@ Gemini-document-analyzer/
    pip install -r requirements.txt
    ```
 
-4. **Set your Gemini API key:**
+4. **(Optional) Configure your Gemini API key:**
    ```powershell
    # Windows (PowerShell)
    $env:GEMINI_API_KEY="your_api_key_here"
@@ -120,32 +143,44 @@ Gemini-document-analyzer/
    # macOS / Linux
    export GEMINI_API_KEY="your_api_key_here"
    ```
-   *(The app also checks `GOOGLE_API_KEY` as a fallback.)*
+   You can also paste the key directly into the Streamlit sidebar.
 
-## Usage
+---
 
-Start the application:
+## Running the App
 
 ```bash
-python app.py
+streamlit run app.py
 ```
 
-1. Open the local URL shown in the terminal (typically `http://127.0.0.1:7860`).
-2. Upload a document using **Upload Document**.
-3. Choose an **Analysis Mode**.
-4. Optionally add a **Custom Question / Focus** (required when **Custom Q&A** is selected).
-5. Click **Analyze Document** to view the formatted Markdown report.
-6. Click **Clear Inputs** to reset the file and question fields.
+Open the local URL displayed in your terminal (typically `http://localhost:8501`).
 
-## Security & Error Handling
+---
 
-- **No Hardcoded Secrets:** API keys are loaded strictly from `GEMINI_API_KEY` or `GOOGLE_API_KEY` environment variables.
-- **Friendly Input Checks:** Guides the user if no file is uploaded, if the file is empty, if the API key is missing, or if **Custom Q&A** is submitted without a question.
-- **Remote File Cleanup:** Always attempts to delete uploaded Gemini Files API objects after each request finishes.
+## Built-In Sample Data
 
-## Possible Enhancements
+Select either built-in sample from the sidebar to explore immediately:
+- **`sample_data/sample_students.csv`** — 30-row academic performance dataset containing numeric/categorical features, missing values, and a deliberate outlier (`study_hours_per_week = 42`) to showcase profiling, IQR detection, correlations, and K-Means clustering.
+- **`sample_data/sample_research_note.txt`** — A sample student-retention ML note to showcase TF-IDF keyword extraction, readability scoring, extractive summarization, and Gemini Q&A.
 
-- Support multi-document comparison across two or more uploaded files.
-- Add downloadable export of analysis reports as `.md` or `.pdf`.
-- Add conversation history for follow-up questions on the same document.
-- Support streaming responses for longer documents.
+---
+
+## Running Unit Tests
+
+```bash
+pytest -v
+```
+
+---
+
+## Environment Configuration
+
+| Variable | Required | Purpose |
+| --- | :---: | --- |
+| `GEMINI_API_KEY` | Optional | Enables Gemini AI summaries, EDA reports, and Q&A (`GOOGLE_API_KEY` is also checked as fallback). |
+
+---
+
+## License
+
+Licensed under the [MIT License](LICENSE).
